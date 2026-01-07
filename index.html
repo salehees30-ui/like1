@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>بازی ایرانی زیگزاگ</title>
+    <meta name="description" content="زیگ‌زاگ یک بازی ایرانی سرگرم‌کننده و چالش‌برانگیز است؛ با گیم‌پلی ساده اما اعتیادآور، طراحی مینیمال و مراحل متنوع که شما را ساعت‌ها سرگرم می‌کند. همین حالا تجربه کنید!">
+    <meta name="robots" content="index, follow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="bazi.ico" sizes="any">
+    <link rel="icon" type="image/png" href="bazi.png">
+    <link rel="apple-touch-icon" href="bazi.png">
+    <meta name="google-site-verification" content="IQ5iVAE94LG7SgyUKhN3laEfWAPuWWU5Zs4O3N9Dih4">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* استایل‌ها برای صفحه */
+        header {
+            width: auto;
+            padding: 10px 30px;
+            background: #fff;
+            display: flex;
+            position: fixed;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            width: 100%; /* تنظیم عرض برای ظاهر بهتر در حالت ثابت */
+            box-sizing: border-box; /* اطمینان از محاسبه درست عرض */
+        }
+        .nav a {
+            margin-left: 20px;
+            text-decoration: none;
+            color: #333;
+            font-size: 20px;
+        }
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #EEEEEE;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        #counter {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 100px; /* فاصله دادن از هدر ثابت */
+        }
+      
+        button {
+            background: #45a049;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            margin: 8px;
+        }
+
+        button:hover {
+            background-color: #3d9142;
+        }
+
+        button:disabled {
+            background-color: #a9a9a9 !important; /* خاکستری در حالت غیرفعال */
+            cursor: not-allowed !important;
+        }
+
+        #scrollTopBtn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 100%;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        #cv {
+            margin-top: 40px;
+            width: 100%;
+            background-color: #999999;
+            color: white;
+            border-top: 2px solid #666666;
+            padding: 12px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="nav">
+            <a href="index.html">خانه</a>
+            <a href="#">درباره</a>
+            <a href="./nazar.html">نظرات بازار</a>
+        </nav>
+    </header>
+
+    <h1>بازی ایرانی زیگزاگ</h1>
+    <div id="counter">0</div>
+    <p id="output">در حال بارگذاری لایک‌ها...</p>
+
+    <button id="likeBtn" onclick="handleLike()">لایک کردن ❤️</button>
+    <button id="scrollTopBtn" aria-label="بازگشت به بالا"><i class="fas fa-arrow-up"></i></button>
+    
+    <p id="cv">تمامی حقوق محفوظ است</p>
+
+    <script>
+        // --- تنظیمات JSONBin: فقط این دو مقدار را با اطلاعات خود پرکنید ---
+        const BIN_ID = "695e7b49d0ea881f405b0201";        // شناسه شما
+        const API_KEY = "$2a$10$OaykiwXSVGo07ALtmWm6Eu5qVLwbiEqMUa9Lm76lK/AmD36yQhJe6";   // کلید اصلی شما
+        // ---------------------------------------------------
+
+        const counterEl = document.getElementById("counter");
+        const outputEl = document.getElementById("output");
+        const likeBtn = document.getElementById("likeBtn");
+        
+        // کلید جدید برای ذخیره وضعیت لایک کاربر در مرورگر او (برای جلوگیری از لایک تکراری پس از رفرش)
+        const LIKED_KEY = "userHasLikedZigzag"; 
+
+        // خواندن تعداد لایک‌ها از JSONBin
+        async function getLikesFromAPI() {
+            try {
+                const response = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+                    headers: { "X-Master-Key": API_KEY }
+                });
+                const data = await response.json();
+                // مقدار لایک از سرور
+                return parseInt(data.record.likes) || 0;
+            } catch (error) {
+                console.error("خطا در دریافت لایک‌ها:", error);
+                // اگر سرور در دسترس نبود، از مقدار 0 شروع می‌کنیم
+                return 0;
+            }
+        }
+
+        // ذخیره تعداد لایک‌ها به JSONBin
+        async function setLikesToAPI(count) {
+            try {
+                await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Master-Key": API_KEY
+                    },
+                    body: JSON.stringify({ likes: count })
+                });
+            } catch (error) {
+                console.error("خطا در ذخیره لایک‌ها:", error);
+                // اگر ذخیره سرور با شکست مواجه شد، لایک محلی نباید ثبت شود
+                return false;
+            }
+            return true;
+        }
+
+        async function handleLike() {
+            // 1. بررسی وضعیت لایک محلی (این بررسی در initialize انجام شده ولی برای اطمینان مجدد)
+            if (localStorage.getItem(LIKED_KEY) === "true") {
+                likeBtn.disabled = true;
+                return; 
+            }
+            
+            let currentCount = parseInt(counterEl.textContent);
+            currentCount++;
+            counterEl.textContent = currentCount;
+            
+            // 2. به‌روزرسانی در سرور (JSONBin)
+            const success = await setLikesToAPI(currentCount);
+
+            if (success) {
+                // 3. ثبت وضعیت لایک در حافظه محلی کاربر **فقط در صورت موفقیت سرور**
+                localStorage.setItem(LIKED_KEY, "true");
+                
+                // 4. به‌روزرسانی رابط کاربری
+                outputEl.innerHTML = `ممنون از لایک شما ❤️ (ثبت شد)<br>تعداد کل لایک‌ها: ${currentCount}`;
+                likeBtn.disabled = true;
+            } else {
+                // اگر ذخیره سرور شکست خورد، شمارشگر را به حالت قبل برمی‌گردانیم
+                currentCount--;
+                counterEl.textContent = currentCount;
+                outputEl.innerHTML = "خطا در ثبت لایک در سرور. لطفاً دوباره تلاش کنید.";
+            }
+        }
+
+        async function initialize() {
+            // 1. بررسی وضعیت لایک کاربر محلی
+            const userHasLiked = localStorage.getItem(LIKED_KEY) === "true";
+
+            // 2. دریافت تعداد لایک‌ها از سرور
+            const globalLikes = await getLikesFromAPI();
+            counterEl.textContent = globalLikes;
+            
+            // 3. تنظیم دکمه و پیام بر اساس وضعیت لایک کاربر
+            if (userHasLiked) {
+                likeBtn.disabled = true;
+                outputEl.innerHTML = `شما قبلاً لایک کرده‌اید 💚<br>تعداد کل لایک‌ها: ${globalLikes}`;
+            } else {
+                likeBtn.disabled = false;
+                outputEl.innerHTML = `${globalLikes} نفر تا کنون لایک کرده‌اند. شما هم لایک کنید!`;
+            }
+        }
+
+        // اجرای اولیه
+        initialize();
+        
+        // دکمه اسکرول به بالا
+        document.getElementById("scrollTopBtn").addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    </script>
+</body>
+</html>
